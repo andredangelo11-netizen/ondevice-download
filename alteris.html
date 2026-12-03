@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="DM7qXSkLNaAjvFwyTyYMvalq0vwhf7_r09NkFromUGw" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alteris-Coder_30B · modello per la programmazione, esperti su disco a 4 bit</title>
+<meta name="description" content="Alteris-Coder_30B: modello per la programmazione da 30B a esperti (MoE), con OptiAI che tiene gli esperti su disco a 4 bit. Richiede una GPU CUDA: Colab, non l'app OnDevice.">
+<meta name="theme-color" content="#F2F1ED" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0C0B" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnDevice">
+<meta property="og:title" content="Alteris-Coder_30B · modello per la programmazione, esperti su disco a 4 bit">
+<meta property="og:description" content="Alteris-Coder_30B: modello per la programmazione da 30B a esperti (MoE), con OptiAI che tiene gli esperti su disco a 4 bit. Richiede una GPU CUDA: Colab, non l'app OnDevice.">
+<meta property="og:image" content="od-logo.png">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+
+
+:root{
+  --bg:#F2F1ED; --fg:#131312; --muted:#5B5A56; --line:#D4D2CB; --panel:#E8E6DF;
+  --cell:#D9D7D0; --cell-on:#131312; --ring:#131312; --logo-filter:invert(1); --logo-blend:multiply;
+  --serif:"EB Garamond","Adobe Garamond Pro",Garamond,Georgia,serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C0C0B; --fg:#ECEAE4; --muted:#9C9a94; --line:#2A2927; --panel:#151514;
+  --cell:#1F1E1C; --cell-on:#E4E2DD; --ring:#E4E2DD; --logo-filter:none; --logo-blend:lighten; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0C0B; --fg:#ECEAE4; --muted:#9C9a94; --line:#2A2927; --panel:#151514;
+  --cell:#1F1E1C; --cell-on:#E4E2DD; --ring:#E4E2DD; --logo-filter:none; --logo-blend:lighten; color-scheme:dark}
+*{box-sizing:border-box}
+.logo{display:block;height:auto;filter:var(--logo-filter);mix-blend-mode:var(--logo-blend)}
+nav .logo{width:120px}
+.hero-logo{width:min(100%,560px)}
+nav .brand{line-height:0}
+.od{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bar .t{height:22px;background:var(--cell);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--cell-on)}
+.dl{border:1px dashed var(--fg);padding:clamp(24px,5vw,48px);display:grid;gap:18px;justify-items:start}
+.btn.off{opacity:.45;cursor:not-allowed;background:transparent;color:var(--fg)}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;padding-inline:20px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin-inline:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(3.6rem,11vw,7.5rem);letter-spacing:-.03em}
+h2{font-size:clamp(2.1rem,5vw,3.2rem)}
+h3{font-size:1.45rem;line-height:1.2}
+p{margin:0}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lede{font-family:var(--serif);font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.35;max-width:36ch}
+.body{max-width:62ch;color:var(--muted)}
+.body strong{color:var(--fg);font-weight:600}
+
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px;flex-wrap:wrap}
+nav .brand{font-family:var(--serif);font-size:1.3rem}
+nav .links{display:flex;gap:22px;flex-wrap:wrap}
+nav .links a{font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+nav .links a:hover{color:var(--fg)}
+
+.hero{padding-block:clamp(40px,8vw,90px) 56px;display:grid;gap:36px}
+.hero .lede{color:var(--fg)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:14px 22px;border:1px solid var(--fg)}
+.btn.solid{background:var(--fg);color:var(--bg)}
+.btn:hover{opacity:.8}
+
+section{padding-block:clamp(56px,9vw,104px);border-top:1px solid var(--line);display:grid;gap:36px}
+.head{display:grid;gap:14px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{padding:26px;border:1px solid var(--line);display:grid;gap:12px;align-content:start;min-width:0}
+.card p{color:var(--muted)}
+.card.alt{background:var(--panel)}
+
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tests div{background:var(--bg);padding:24px;display:grid;gap:10px;align-content:start;min-width:0}
+.tests p{color:var(--muted);font-size:.95rem}
+.tests .label{color:var(--fg)}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px}
+.node{border:1px solid var(--line);padding:20px;display:grid;gap:8px;align-content:start;position:relative;min-width:0}
+.node.main{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.node.main p,.node.main .label{color:inherit;opacity:.8}
+.node p{font-size:.92rem;color:var(--muted)}
+.node h3{font-size:1.25rem}
+.file{border-style:dashed}
+
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.limits .card{background:var(--panel)}
+
+footer{border-top:1px solid var(--line);padding-block:44px 64px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+footer .brand{font-family:var(--serif);font-size:1.2rem;color:var(--fg)}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+
+nav .links a[aria-current="page"]{color:var(--fg);border-bottom:1px solid var(--fg)}
+nav{border-bottom:1px solid var(--line)}
+.pagehead{padding-block:clamp(40px,7vw,80px) 8px;display:grid;gap:16px}
+.pagehead h1{font-size:clamp(2.6rem,8vw,5rem)}
+.pagehead .lede{color:var(--muted)}
+.pagehead + section{border-top:0}
+.logo{mix-blend-mode:normal!important}
+.mark{display:block;height:auto;filter:var(--logo-filter)}
+nav .mark{width:40px}
+nav .brand.od{display:flex;align-items:center;gap:12px;text-decoration:none;line-height:1}
+nav .brand.od span{font-family:var(--serif);font-size:1.45rem;letter-spacing:-.01em}
+.od-hero-logo{width:min(100%,380px);margin:0 0 0 -8px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td code,p code{font-family:var(--mono);font-size:.85em;background:var(--panel);padding:2px 6px}
+.bul{margin:0;padding-left:1.1em;display:grid;gap:8px;color:var(--muted)}
+.bul b{color:var(--fg);font-weight:600}
+.cta.center{justify-content:flex-start}
+.banner{border:1px solid var(--fg);padding:clamp(22px,4vw,36px);display:grid;gap:14px;justify-items:start}
+
+@view-transition{navigation:auto}
+@keyframes pagein{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.wrap{animation:pagein .6s ease both}
+.site{position:relative;z-index:50;background:var(--bg)}
+.site{position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav{transition:padding .3s ease}
+.site.scrolled nav{padding-block:12px}
+nav .brand{animation:drop .7s .1s both}
+nav .links{animation:drop .7s .2s both}
+nav .links a{position:relative;padding-bottom:3px;border-bottom:0!important}
+nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--fg);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+nav .links a:hover::after,nav .links a[aria-current="page"]::after{transform:scaleX(1)}
+@media(max-width:700px){nav .links{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;padding-bottom:6px;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}}
+.progress{position:fixed;left:0;right:0;top:0;height:2px;background:var(--fg);transform:scaleX(var(--p,0));transform-origin:left;z-index:90;pointer-events:none}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--fg);background:var(--bg);color:var(--fg);font:inherit;font-size:1.1rem;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s,background .3s,color .3s;z-index:80}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:var(--fg);color:var(--bg)}
+.hero-logo,.od-hero-logo{animation:pop 1s .15s both}
+.btn{position:relative;transition:background .3s,color .3s,transform .3s}
+.btn:hover{opacity:1;transform:translateY(-2px)}
+.btn.solid:hover{background:transparent;color:var(--fg)}
+.btn:not(.solid):not(.off):hover{background:var(--fg);color:var(--bg)}
+.btn.off:hover{transform:none}
+.card,.node{transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .3s,background .3s}
+.card:hover,.node:hover{transform:translateY(-4px);border-color:var(--fg)}
+.tests div{transition:background .3s}
+.flow .node.active{border-color:var(--fg);transform:translateY(-4px)}
+.flow .node.main.active{box-shadow:0 0 0 3px color-mix(in srgb,var(--fg) 18%,transparent)}
+.head .label{display:flex;align-items:center;gap:14px}
+.head .label::after{content:"";height:1px;width:0;background:var(--fg);transition:width 1.1s .35s cubic-bezier(.2,.7,.2,1)}
+.head.done .label::after{width:56px}
+
+.js .rv{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.js .rv.in{opacity:1;transform:none}
+
+footer.foot{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(auto-fit,minmax(0,1fr));gap:32px;padding-block:56px 72px;align-items:start;justify-content:stretch}
+footer.foot .fcol{display:grid;gap:10px;align-content:start}
+footer.foot a{text-decoration:none;color:var(--muted);transition:color .25s,transform .25s;display:inline-block}
+footer.foot a:hover{color:var(--fg);transform:translateX(4px)}
+@media(max-width:700px){footer.foot{grid-template-columns:1fr 1fr}footer.foot .fcol:first-child{grid-column:1/-1}}
+.burger{width:46px;height:46px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-content:center;gap:5px;color:var(--fg);transition:border-color .3s;animation:drop .7s .2s both;padding:0}
+.burger:hover{border-color:var(--fg)}
+.burger i{display:block;width:20px;height:1.5px;background:var(--fg);transition:width .3s}
+.burger i:nth-child(2){width:13px;margin-left:auto}
+.burger:hover i:nth-child(2){width:20px}
+.menu{position:fixed;inset:0;z-index:200;background:var(--bg);visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .75s cubic-bezier(.77,0,.18,1),visibility 0s .75s;overflow-y:auto;padding-inline:20px}
+.menu.open{visibility:visible;clip-path:inset(0);transition:clip-path .75s cubic-bezier(.77,0,.18,1),visibility 0s}
+.menu .inner{max-width:1040px;margin-inline:auto}
+.menu .top{display:flex;justify-content:space-between;align-items:center;padding-block:22px;border-bottom:1px solid var(--line)}
+.menu .close{width:46px;height:46px;border:1px solid var(--line);background:transparent;cursor:pointer;position:relative;color:var(--fg);transition:border-color .3s,transform .4s;padding:0}
+.menu .close:hover{border-color:var(--fg);transform:rotate(90deg)}
+.menu .close i{position:absolute;left:12px;right:12px;top:50%;height:1.5px;background:var(--fg)}
+.menu .close i:first-child{transform:rotate(45deg)}
+.menu .close i:last-child{transform:rotate(-45deg)}
+.menu .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:56px;padding-block:clamp(32px,6vw,64px)}
+.menu .grp{display:grid;gap:4px;align-content:start}
+.menu .grp .label{margin-bottom:16px}
+.menu a.m{display:block;font-family:var(--serif);font-size:clamp(1.7rem,4.2vw,2.6rem);line-height:1.3;text-decoration:none;opacity:0;transform:translateY(18px);padding-left:0;transition:padding .3s}
+.menu.open a.m{opacity:1;transform:none;transition:opacity .6s calc(var(--i)*55ms + .3s),transform .6s calc(var(--i)*55ms + .3s) cubic-bezier(.2,.7,.2,1),padding .3s}
+.menu a.m:hover{padding-left:14px}
+.menu a.m[aria-current="page"]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+.skip{position:absolute;left:12px;top:-80px;background:var(--fg);color:var(--bg);padding:10px 16px;z-index:300;font-family:var(--mono);font-size:.78rem;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1!important;transform:none!important}}
+
+html{scroll-behavior:smooth}
+section{scroll-margin-top:96px}
+.subnav{display:flex;gap:10px 24px;flex-wrap:wrap;padding-block:18px;border-block:1px solid var(--line);font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase}
+.subnav a{color:var(--muted);text-decoration:none;position:relative;transition:color .25s}
+.subnav a:hover{color:var(--fg)}
+.callout{border:1px solid var(--fg);padding:clamp(20px,3vw,30px);display:grid;gap:10px;max-width:70ch}
+.callout p{color:var(--muted)}
+.hero{padding-top:clamp(32px,6vw,72px)}
+
+.dlx{display:grid;border-top:1px solid var(--line);max-width:760px}
+.dlx-row{display:flex;justify-content:space-between;width:100%;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--line)}
+.dlx-row h3{margin-top:4px}
+.dlx-size{font-family:var(--mono);font-size:.78em;opacity:.7}
+.dlx-note{max-width:70ch;color:var(--muted);margin-top:18px}
+.snippet{background:var(--panel);border:1px solid var(--line);padding:16px 18px;font-family:var(--mono);font-size:.84rem;overflow-x:auto;white-space:pre;max-width:100%}
+.snippet .c{color:var(--muted)}
+
+html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Alteris-Coder_30B", "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, Windows, macOS (con GPU CUDA)", "inLanguage": "it", "description": "Modello per la programmazione da 30B a esperti (MoE), con gli esperti tenuti su disco a 4 bit da OptiAI."}</script>
+<link rel="canonical" href="https://ondevice.vercel.app/alteris">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="wrap">
+  <header class="site">
+  <nav aria-label="Principale">
+    <a class="brand od" href="/" aria-label="OnDevice, home"><img class="mark" src="od-mark.png" alt="" width="40" height="33"><span>OnDevice</span></a>
+    <button class="burger" id="burger" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+    <noscript><style>.burger{display:none}.nojs{display:flex;gap:6px 18px;flex-wrap:wrap;width:100%;font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}.nojs a{color:var(--muted);text-decoration:none}</style><div class="nojs"><a href="/">Home</a><a href="funzioni">Funzioni</a><a href="uso">Come si usa</a><a href="requisiti">Requisiti</a><a href="limiti-privacy">Limiti e privacy</a><a href="optiai">OptiAI</a><a href="optilab">OptiLab</a><a href="alteris">Alteris</a></div></noscript>
+  </nav>
+  </header>
+<main id="main">
+  <header class="pagehead">
+    <span class="label">Modello per la programmazione · 30B a esperti</span>
+    <h1 id="top">Alteris-Coder_30B</h1>
+    <p class="lede">30 miliardi di parametri a esperti (MoE), con OptiAI che tiene su disco - a 4 bit - gli esperti non in uso. Pensato per una GPU con poca VRAM, non per l'app OnDevice.</p>
+    <div class="cta"><a class="btn solid" href="#download">Scarica</a><a class="btn" href="#requisiti">Requisiti</a></div>
+  </header>
+  <div class="subnav" role="navigation" aria-label="In questa pagina"><a href="#cosa">Cos'è</a><a href="#requisiti">Requisiti</a><a href="#download">Download</a><a href="#limiti">Limiti</a></div>
+
+  <section id="cosa">
+    <div class="head"><span class="label">Cos'è</span><h2>Un modello, tre strati</h2></div>
+    <p class="body">Alteris-Coder_30B parte da <a href="https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct" rel="noopener">Qwen3-Coder-30B-A3B-Instruct</a>
+    (Apache 2.0), un modello a esperti (MoE): per ogni parola risponde solo un sottoinsieme degli esperti, scelto da un router interno al modello stesso.
+    OptiAI usa esattamente questo segnale per tenere in memoria solo gli esperti richiamati di recente, leggendo gli altri da disco - quantizzati a 4 bit - solo quando il router li sceglie davvero.</p>
+    <div class="two">
+      <div class="card"><span class="label">Verificato</span><h3>End-to-end, non solo in teoria</h3><p>Conversione del checkpoint, caricamento con cache degli esperti, kernel Triton fuso per la decodifica a 4 bit, e l'agente di programmazione di Alteris collegato da remoto: risposte corrette, 12-35 secondi a passo su una singola GPU T4.</p></div>
+      <div class="card alt"><span class="label">Non ancora provato</span><h3>Hardware diverso dal T4</h3><p>Percorso CPU/Mac senza GPU, SSD diversi da quello di Colab, qualità della quantizzazione a 4 bit su problemi di programmazione difficili.</p></div>
+    </div>
+  </section>
+
+  <section id="requisiti">
+    <div class="head"><span class="label">Prima di scaricare</span><h2>Requisiti</h2></div>
+    <div class="callout">
+      <p><strong>Non è un modello per l'app OnDevice.</strong> OnDevice gira su llama.cpp (formato GGUF); Alteris-Coder_30B usa un motore proprio (Transformers + OptiAI + kernel Triton) e richiede una <strong>GPU CUDA</strong> - una sessione Colab gratuita con GPU T4 basta. Scaricalo solo se vuoi eseguire il progetto Alteris direttamente, non per usarlo dentro OnDevice.</p>
+    </div>
+    <div class="two">
+      <div class="card"><span class="label">Serve</span><h3>GPU CUDA, ~17 GB disco</h3><p>Una GPU NVIDIA (anche una T4 gratuita su Google Colab) e circa 17 GB liberi per lo store già convertito a 4 bit.</p></div>
+      <div class="card alt"><span class="label">Codice</span><h3>Il progetto Alteris</h3><p><code>alteris_colab.py</code> e la cartella <code>optiai/</code>, nel pacchetto del progetto - questa pagina scarica solo i pesi, non il codice che li fa girare.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="head"><span class="label">Download</span><h2>Scarica Alteris-Coder_30B</h2></div>
+    <p class="body">Store già convertito a 4 bit (~17 GB): non serve rifare la conversione dal checkpoint originale. Tre modi, stesso file.</p>
+
+    <div class="dlx">
+      <div class="dlx-row">
+        <div><span class="label">Libreria Python</span><h3>huggingface_hub</h3></div>
+        <div class="snippet"><span class="c"># pip install huggingface_hub</span>
+from huggingface_hub import snapshot_download
+snapshot_download("andredangelo11/Alteris-Coder_30B", local_dir="alteris_store")</div>
+      </div>
+      <div class="dlx-row">
+        <div><span class="label">Riga di comando</span><h3>CLI</h3></div>
+        <div class="snippet"><span class="c"># pip install "huggingface_hub[cli]"</span>
+hf download andredangelo11/Alteris-Coder_30B --local-dir alteris_store</div>
+      </div>
+      <div class="dlx-row">
+        <div><span class="label">Browser</span><h3>Pagina del modello</h3></div>
+        <a class="btn solid" href="https://huggingface.co/andredangelo11/Alteris-Coder_30B" rel="noopener">Apri su Hugging Face<span class="dlx-size"> · ~17 GB</span></a>
+      </div>
+    </div>
+    <p class="body dlx-note">Dopo il download: <code>python alteris_colab.py --store alteris_store --cache-gb 10</code> (richiede <code>alteris_colab.py</code> e <code>optiai/</code> dal pacchetto del progetto Alteris, e una GPU CUDA).</p>
+  </section>
+
+  <section id="limiti">
+    <div class="head"><span class="label">Limiti noti</span><h2>Onestamente</h2></div>
+    <div class="limits">
+      <div class="card"><h3>Ogni nuova sessione Colab</h3><p>Il disco locale di una VM Colab si azzera alla disconnessione: senza questo store pre-pronto andrebbe rifatta la conversione (~20-25 minuti) ogni volta.</p></div>
+      <div class="card"><h3>Non è GGUF</h3><p>Non apribile da llama.cpp, Ollama, LM Studio o dall'app OnDevice: serve il motore proprio di Alteris.</p></div>
+      <div class="card"><h3>Qualità a 4 bit</h3><p>Verificata su problemi di programmazione semplici; non ancora su problemi complessi o su hardware diverso da una GPU T4.</p></div>
+    </div>
+  </section>
+</main>
+  <footer class="foot">
+    <div class="fcol"><span class="brand">OnDevice</span><p style="color:var(--muted);max-width:34ch;font-size:.9rem">Piattaforma per eseguire modelli di intelligenza artificiale in locale.</p></div>
+    <div class="fcol"><span class="label">Esplora</span><a href="/">Home</a><a href="funzioni">Funzioni</a><a href="uso">Come si usa</a><a href="requisiti">Requisiti</a><a href="limiti-privacy">Limiti e privacy</a><a href="optiai">OptiAI</a><a href="optilab">OptiLab</a><a href="alteris">Alteris</a></div>
+    <div class="fcol"><span class="label">Informazioni</span><a href="privacy">Privacy</a><a href="termini">Termini di utilizzo</a><a href="#" id="cookie-prefs">Preferenze cookie</a></div>
+  </footer>
+</div>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu di navigazione" aria-hidden="true"><div class="inner"><div class="top"><span class="label">Menu</span><button class="close" type="button" aria-label="Chiudi il menu"><i></i><i></i></button></div><div class="cols"><div class="grp"><span class="label">OnDevice</span><a class="m" style="--i:0" href="/">Home</a><a class="m" style="--i:1" href="funzioni">Funzioni</a><a class="m" style="--i:2" href="uso">Come si usa</a><a class="m" style="--i:3" href="requisiti">Requisiti</a><a class="m" style="--i:4" href="limiti-privacy">Limiti e privacy</a></div><div class="grp"><span class="label">Programmi</span><a class="m" style="--i:5" href="optiai">OptiAI</a><a class="m" style="--i:6" href="optilab">OptiLab</a><a class="m" style="--i:7" href="alteris" aria-current="page">Alteris</a></div></div></div></div>
+<div class="progress" aria-hidden="true"></div>
+<button class="totop" id="totop" type="button" aria-label="Torna in alto">↑</button>
+<script>
+(function(){
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if('scrollRestoration' in history){history.scrollRestoration='manual';}
+if(!location.hash){window.scrollTo(0,0);}
+var root=document.documentElement;root.setAttribute('lang','it');var $=function(q,c){return Array.prototype.slice.call((c||document).querySelectorAll(q));};
+var site=document.querySelector('.site'),bar=document.querySelector('.progress'),top=document.getElementById('totop');
+function tick(){
+  var y=window.pageYOffset||0,h=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  if(bar)bar.style.setProperty('--p',Math.min(1,y/h));
+  if(site)site.classList.toggle('scrolled',y>12);
+  if(top)top.classList.toggle('show',y>700);
+}
+var q=0;function sched(){if(!q){q=1;requestAnimationFrame(function(){q=0;tick();});}}
+window.addEventListener('scroll',sched,{passive:true});window.addEventListener('resize',sched);tick();
+if(top)top.addEventListener('click',function(){window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});
+if(rm||!('IntersectionObserver' in window)){
+  $('.head').forEach(function(e){e.classList.add('done');});
+} else {
+  root.classList.add('js');
+  var sel='.head .label,.pagehead .label,.pagehead .lede,.lede,.body,.card,.node,.limits .card,.dlx,.callout';
+  var all=$(sel),set=all.filter(function(e){var p=e.parentElement;while(p){if(all.indexOf(p)>-1)return false;p=p.parentElement;}return true;});
+  set.forEach(function(e){
+    var sibs=Array.prototype.filter.call(e.parentElement.children,function(c){return set.indexOf(c)>-1;});
+    e.style.setProperty('--d',Math.min(sibs.indexOf(e)*90,450)+'ms');
+    e.classList.add('rv');
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){
+    if(!en.isIntersecting)return;var e=en.target;io.unobserve(e);
+    e.classList.add('in');
+    var hd=e.closest&&e.closest('.head');if(hd)hd.classList.add('done');
+  });},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  set.forEach(function(e){io.observe(e);});
+  $('.head').forEach(function(h){io.observe(h);});
+}
+var bt=document.getElementById('burger'),mn=document.getElementById('menu');
+if(bt&&mn){
+  var cl=mn.querySelector('.close');
+  var setM=function(o){mn.classList.toggle('open',o);mn.setAttribute('aria-hidden',o?'false':'true');bt.setAttribute('aria-expanded',o?'true':'false');root.style.overflow=o?'hidden':'';if(o){setTimeout(function(){cl.focus();},60);}else{bt.focus();}};
+  bt.addEventListener('click',function(){setM(true);});cl.addEventListener('click',function(){setM(false);});
+  document.addEventListener('keydown',function(e){
+    if(!mn.classList.contains('open'))return;
+    if(e.key==='Escape'){setM(false);return;}
+    if(e.key==='Tab'){var f=$('a,button',mn),a0=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a0){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a0.focus();}}
+  });
+  mn.addEventListener('click',function(e){
+    if(e.target===mn){setM(false);return;}
+    var a=e.target.closest&&e.target.closest('a.m');if(!a)return;
+    var same=a.getAttribute('aria-current')==='page';
+    root.style.overflow='';
+    if(same){e.preventDefault();setM(false);window.scrollTo({top:0,behavior:rm?'auto':'smooth'});}
+  });
+}
+$('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});}});});
+})();
+</script>
+<style>
+.cc{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:250;max-width:620px;margin-inline:auto;background:var(--bg);color:var(--fg);border:1px solid var(--fg);padding:20px;display:none;gap:14px;font-size:.95rem;line-height:1.5}
+.cc.show{display:grid}
+.cc p{margin:0;color:var(--muted)}
+.cc a{color:var(--fg)}
+.cc .row{display:flex;gap:10px;flex-wrap:wrap}
+.cc button{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;padding:12px 20px;border:1px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer;flex:1 1 140px;transition:background .3s,color .3s}
+.cc button:hover{background:var(--fg);color:var(--bg)}
+@media(prefers-reduced-motion:no-preference){.cc.show{animation:pagein .4s ease both}}
+</style>
+<div class="cc" id="cc" role="dialog" aria-modal="false" aria-labelledby="cc-t"><p id="cc-t"><b style="color:var(--fg)">Cookie di statistica.</b> Se accetti, usiamo Google Analytics per contare le visite al sito. Se rifiuti, non carichiamo nulla. Dettagli nella <a href="privacy">pagina Privacy</a>.</p><div class="row"><button type="button" id="cc-no">Rifiuta</button><button type="button" id="cc-yes">Accetta</button></div></div>
+<script>
+(function(){
+var ID="G-EYM9CL2EQN",KEY="od-consent",loaded=false;
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
+function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+function load(){
+  if(loaded)return;loaded=true;
+  gtag('consent','update',{analytics_storage:'granted'});
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);
+  gtag('js',new Date());gtag('config',ID);
+}
+var box=document.getElementById('cc');
+function show(){if(box){box.classList.add('show');var b=document.getElementById('cc-yes');}}
+function hide(){if(box)box.classList.remove('show');}
+var c=get();
+if(c==='granted')load();else if(c!=='denied')show();
+var y=document.getElementById('cc-yes'),n=document.getElementById('cc-no');
+if(y)y.addEventListener('click',function(){set('granted');hide();load();});
+if(n)n.addEventListener('click',function(){set('denied');hide();if(loaded){gtag('consent','update',{analytics_storage:'denied'});try{location.reload();}catch(e){}}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#cookie-prefs');if(a){e.preventDefault();show();}});
+})();
+</script>
+</body>
+</html>
